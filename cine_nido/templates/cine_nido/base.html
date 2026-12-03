@@ -24,6 +24,7 @@
           {% if user.is_authenticated %}
             {% if user.is_staff %}<a href="{% url 'panel_dashboard' %}" class="btn btn-borde btn-chico">Panel</a>{% endif %}
             <span class="suave">Hola, {{ user.first_name|default:user.username }}</span>
+            <form method="post" action="{% url 'salir' %}" style="display:inline">{% csrf_token %}<button type="submit" class="btn btn-borde btn-chico">Salir</button></form>
           {% else %}
             <a href="{% url 'ingresar' %}" class="btn btn-borde btn-chico">Ingresar</a>
             <a href="{% url 'registro' %}" class="btn btn-primario btn-chico">Registrarse</a>
@@ -51,7 +52,7 @@
       <div>
         <a href="{% url 'cartelera' %}">Cartelera</a><br>
         <a href="{% url 'confiteria' %}">Confitería</a><br>
-        <a href="{% url 'panel_dashboard' %}">Panel interno (demo)</a>
+        {% if user.is_staff %}<a href="{% url 'panel_dashboard' %}">Panel interno</a>{% endif %}
       </div>
     </div>
   </footer>

@@ -4,7 +4,6 @@
 <div class="contenedor">
   {% include "cine_nido/_pasos.html" with paso=3 %}
 
-  {# DEMO: "resumen.base" es el subtotal de entradas. En el backend saldrá de la compra en curso. #}
   <form class="compra" method="post" action="{% url 'pago' %}" data-confiteria data-base="{{ resumen.base }}">
     {% csrf_token %}
     <section>
@@ -26,7 +25,7 @@
           <span class="precio">${{ p.precio|floatformat:"0g" }}</span>
           <div class="cantidad">
             <button type="button" data-accion="menos" aria-label="Quitar uno">−</button>
-            <input type="number" name="producto_{{ p.id }}" value="0" min="0" max="20" data-precio="{{ p.precio }}" aria-label="Cantidad de {{ p.nombre }}">
+            <input type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" name="producto_{{ p.id }}" value="0" data-max="{{ max_cantidad }}" data-precio="{{ p.precio }}" aria-label="Cantidad de {{ p.nombre }}">
             <button type="button" data-accion="mas" aria-label="Agregar uno">+</button>
           </div>
         </article>

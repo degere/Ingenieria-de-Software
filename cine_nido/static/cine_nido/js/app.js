@@ -10,8 +10,10 @@
     const lista = formAsientos.querySelector("[data-lista]");
     const total = formAsientos.querySelector("[data-total]");
     const boton = formAsientos.querySelector("[data-continuar]");
+    const maximo = Number(formAsientos.dataset.max || 8);
     const actualizar = () => {
       const sel = [...checks].filter((c) => c.checked);
+      checks.forEach((c) => { c.disabled = !c.checked && sel.length >= maximo; });
       const precio = Number(tipo.selectedOptions[0].dataset.precio);
       lista.textContent = sel.length ? sel.map((c) => c.value).join(", ") : "Ninguno";
       total.textContent = fmt(sel.length * precio);
@@ -39,11 +41,17 @@
       b.addEventListener("click", () => {
         const i = b.parentElement.querySelector("input");
         const v = Number(i.value || 0) + (b.dataset.accion === "mas" ? 1 : -1);
-        i.value = Math.max(0, Math.min(20, v));
+        i.value = Math.max(0, Math.min(Number(i.dataset.max || 20), v));
         actualizar();
       })
     );
-    inputs.forEach((i) => i.addEventListener("input", actualizar));
+    inputs.forEach((i) => i.addEventListener("input", () => {
+      // solo números, máximo 2 dígitos y tope por producto
+      const limpio = i.value.replace(/\D/g, "").slice(0, 2);
+      i.value = limpio === "" ? "" : String(Math.min(Number(limpio), Number(i.dataset.max || 20)));
+      actualizar();
+    }));
+    inputs.forEach((i) => i.addEventListener("blur", () => { if (i.value === "") { i.value = "0"; actualizar(); } }));
     actualizar();
   }
 
@@ -61,6 +69,22 @@
     setInterval(() => { if (seg > 0) { seg--; pintar(); } }, 1000);
   }
 
+
+  // --- Campos con límite de dígitos: solo números (teléfono) y formato de RUT ---
+  document.querySelectorAll("[data-solo-digitos]").forEach((i) =>
+    i.addEventListener("input", () => { i.value = i.value.replace(/\D/g, "").slice(0, i.maxLength > 0 ? i.maxLength : 9); })
+  );
+  document.querySelectorAll("[data-rut]").forEach((i) =>
+    i.addEventListener("input", () => {
+      let r = i.value.replace(/[^0-9kK]/g, "").toUpperCase().slice(0, 9); // 8 dígitos + dígito verificador
+      if (r.length > 1) {
+        let cuerpo = r.slice(0, -1).replace(/K/g, ""), dv = r.slice(-1);
+        cuerpo = cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        r = cuerpo + "-" + dv;
+      }
+      i.value = r;
+    })
+  );
 
   document.querySelectorAll("[data-confirmar]").forEach((b) =>
     b.addEventListener("click", (e) => { if (!confirm(b.dataset.confirmar)) e.preventDefault(); })

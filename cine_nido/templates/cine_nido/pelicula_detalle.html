@@ -11,8 +11,6 @@
       <h1>{{ pelicula.nombre }}</h1>
       <div class="etiquetas">
         <span class="badge badge-aviso">{{ pelicula.clasificacion }}</span>
-        <span class="badge">{{ pelicula.formato }}</span>
-        <span class="badge">{{ pelicula.idioma }}</span>
         <span class="badge">{{ pelicula.genero }}</span>
       </div>
       <p>{{ pelicula.sinopsis }}</p>
@@ -21,7 +19,6 @@
         <dt>Director</dt><dd>{{ pelicula.director }}</dd>
         <dt>Estreno</dt><dd>{{ pelicula.fecha_estreno|date:"j \d\e F \d\e Y" }}</dd>
       </dl>
-      <a class="btn btn-borde" href="{{ pelicula.trailer }}">▶ Ver tráiler</a>
     </div>
   </article>
 

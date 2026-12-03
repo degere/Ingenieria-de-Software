@@ -5,17 +5,19 @@
   <section class="tarjeta auth" style="max-width:600px">
     <h1>Crear cuenta</h1>
     <p class="suave">Regístrate para comprar tus entradas más rápido.</p>
-    <form method="post">
+    <form method="post" novalidate>
       {% csrf_token %}
-      <div class="campo"><label for="nombre">Nombre completo</label><input id="nombre" name="nombre" required autocomplete="name"></div>
+      <div class="campo"><label for="nombre">Nombre completo</label><input id="nombre" name="nombre" maxlength="80" value="{{ v.nombre }}" required autocomplete="name">{% if errores.nombre %}<p class="ayuda" style="color:#b00020">{{ errores.nombre }}</p>{% endif %}</div>
       <div class="campos-2">
-        <div class="campo"><label for="rut">RUT</label><input id="rut" name="rut" placeholder="12.345.678-9" required></div>
-        <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" type="tel" name="telefono" placeholder="+56 9 1234 5678" autocomplete="tel"></div>
+        <div class="campo"><label for="rut">RUT</label><input id="rut" name="rut" maxlength="12" value="{{ v.rut }}" placeholder="12.345.678-5" data-rut required autocomplete="off">
+          <p class="ayuda" {% if errores.rut %}style="color:#b00020"{% endif %}>{% if errores.rut %}{{ errores.rut }}{% else %}Máx. 8 dígitos + dígito verificador.{% endif %}</p></div>
+        <div class="campo"><label for="telefono">Teléfono (9 dígitos)</label><input id="telefono" type="tel" inputmode="numeric" name="telefono" maxlength="9" pattern="[0-9]{9}" value="{{ v.telefono }}" placeholder="912345678" data-solo-digitos autocomplete="tel">
+          {% if errores.telefono %}<p class="ayuda" style="color:#b00020">{{ errores.telefono }}</p>{% endif %}</div>
       </div>
-      <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo" required autocomplete="email"></div>
+      <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo" maxlength="100" value="{{ v.correo }}" required autocomplete="email">{% if errores.correo %}<p class="ayuda" style="color:#b00020">{{ errores.correo }}</p>{% endif %}</div>
       <div class="campos-2">
-        <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" name="clave" required autocomplete="new-password"></div>
-        <div class="campo"><label for="clave2">Repetir contraseña</label><input id="clave2" type="password" name="clave2" required autocomplete="new-password"></div>
+        <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" name="clave" maxlength="64" required autocomplete="new-password">{% if errores.clave %}<p class="ayuda" style="color:#b00020">{{ errores.clave }}</p>{% endif %}</div>
+        <div class="campo"><label for="clave2">Repetir contraseña</label><input id="clave2" type="password" name="clave2" maxlength="64" required autocomplete="new-password">{% if errores.clave2 %}<p class="ayuda" style="color:#b00020">{{ errores.clave2 }}</p>{% endif %}</div>
       </div>
       <button class="btn btn-primario btn-bloque" type="submit">Crear cuenta</button>
     </form>

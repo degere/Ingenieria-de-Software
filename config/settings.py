@@ -10,10 +10,26 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _cargar_env():
+    """Lee el archivo .env (CLAVE=valor) si existe, sin dependencias externas."""
+    ruta = BASE_DIR / '.env'
+    if not ruta.exists():
+        return
+    for linea in ruta.read_text(encoding='utf-8').splitlines():
+        linea = linea.strip()
+        if linea and not linea.startswith('#') and '=' in linea:
+            clave, valor = linea.split('=', 1)
+            os.environ.setdefault(clave.strip(), valor.strip().strip('"').strip("'"))
+
+
+_cargar_env()
 
 
 # Quick-start development settings - unsuitable for production
@@ -76,11 +92,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'postgres',
-        'USER': 'postgres',
-        'PASSWORD': 'inacap',
-        'HOST':  'localhost',
-        'PORT': '5432',
+        # Mismos valores que docker-compose.yml (contenedor postgres_cine)
+        'NAME': os.environ.get('DB_NAME', 'cine_bd'),
+        'USER': os.environ.get('DB_USER', 'postgres'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', 'inacap'),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
 
@@ -109,7 +126,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'es-cl'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Santiago'
 
 USE_I18N = True
 
@@ -120,3 +137,26 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+STATICFILES_DIRS = []
+
+# Autenticación
+LOGIN_URL = '/cuenta/ingresar/'
+SESSION_COOKIE_AGE = 60 * 60 * 8
+
+# Correo: si defines EMAIL_HOST_USER y EMAIL_HOST_PASSWORD en .env se envía por SMTP real (ej. Gmail con una
+# "contraseña de aplicación"). Si no, el correo NO sale a internet: se guarda como archivo .eml en la carpeta
+# "correos_enviados" (ábrelo con Outlook / Correo de Windows para ver el mensaje con su PDF adjunto).
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '1') == '1'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_REAL = bool(EMAIL_HOST_USER and EMAIL_HOST_PASSWORD)
+EMAIL_BACKEND = ('django.core.mail.backends.smtp.EmailBackend' if EMAIL_REAL
+                 else 'django.core.mail.backends.filebased.EmailBackend')
+EMAIL_FILE_PATH = str(BASE_DIR / 'correos_enviados')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'Cine Nido <no-responder@cinenido.cl>')
+EMAIL_TIMEOUT = 15
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
