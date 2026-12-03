@@ -3,18 +3,15 @@
 {% block panel_contenido %}
 <div class="panel-encabezado">
   <h1>{{ datos.titulo }}</h1>
-  {% if datos.nuevo %}<a class="btn btn-primario" href="{% url 'panel_nuevo' seccion_activa %}">+ {{ datos.nuevo }}</a>{% endif %}
+  {% if datos.nuevo %}<a class="btn btn-primario" href="{{ datos.url_nuevo }}">+ {{ datos.nuevo }}</a>{% endif %}
 </div>
 
 <form class="barra-herramientas" method="get">
-  <input type="search" name="q" placeholder="Buscar en {{ datos.titulo|lower }}" aria-label="Buscar">
+  <input type="search" name="q" value="{{ q }}" maxlength="60" placeholder="Buscar en {{ datos.titulo|lower }}" aria-label="Buscar">
   <button class="btn btn-borde" type="submit">Buscar</button>
-  {% if seccion_activa == "reportes" or seccion_activa == "ventas" %}
-    <a class="btn btn-borde" href="#">Exportar PDF</a><a class="btn btn-borde" href="#">Exportar Excel</a>
-  {% endif %}
+  {% if seccion_activa == "ventas" %}<a class="btn btn-borde" href="{% url 'panel_reportes' %}">Reporte diario (PDF / Excel)</a>{% endif %}
 </form>
 
-{# Plantilla genérica: sirve para cualquier sección. Cada celda puede ser texto o {texto, badge}. #}
 <div class="tabla-contenedor">
   <table>
     <thead>
@@ -23,17 +20,12 @@
     <tbody>
       {% for fila in datos.filas %}
       <tr>
-        {% for celda in fila.celdas|default:fila %}
+        {% for celda in fila.celdas %}
           <td>{% if celda.badge %}<span class="badge badge-{{ celda.badge }}">{{ celda.texto }}</span>{% else %}{{ celda }}{% endif %}</td>
         {% endfor %}
         <td>
-          {% if tiene_formulario %}
-            <a class="btn btn-borde btn-chico" href="{% url 'panel_editar' seccion_activa fila.pk|default:forloop.counter %}">{% if seccion_activa == "caja" %}Cerrar caja{% else %}Editar{% endif %}</a>
-          {% elif seccion_activa == "ventas" %}
-            <a class="btn btn-borde btn-chico" href="{% url 'panel_venta_detalle' fila.pk|default:forloop.counter %}">Ver detalle</a>
-          {% elif seccion_activa == "reportes" %}
-            <a class="btn btn-borde btn-chico" href="#">Generar</a>
-          {% endif %}
+          {% if fila.editar %}<a class="btn btn-borde btn-chico" href="{{ fila.editar }}">Editar</a>{% endif %}
+          {% if fila.detalle %}<a class="btn btn-borde btn-chico" href="{{ fila.detalle }}">Ver detalle</a>{% endif %}
         </td>
       </tr>
       {% empty %}<tr><td colspan="{{ datos.columnas|length|add:1 }}" class="vacio">Sin registros.</td></tr>{% endfor %}

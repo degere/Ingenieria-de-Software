@@ -1,13 +1,13 @@
 {% extends "cine_nido/panel/base_panel.html" %}
 {% block titulo %}Panel · Resumen{% endblock %}
 {% block panel_contenido %}
-<div class="panel-encabezado"><h1>Resumen del día</h1><span class="suave">Estadísticas en tiempo real</span></div>
+<div class="panel-encabezado"><h1>Resumen del día</h1><span class="suave">{{ reporte.dia|date:"l j \d\e F" }}</span></div>
 
 <div class="kpis">
-  <div class="kpi"><div class="valor">{{ kpis.ventas_hoy|default:"$0" }}</div><div class="etiqueta">Ventas totales</div></div>
-  <div class="kpi"><div class="valor">{{ kpis.entradas_vendidas|default:0 }}</div><div class="etiqueta">Entradas vendidas</div></div>
-  <div class="kpi"><div class="valor">{{ kpis.ocupacion|default:"0%" }}</div><div class="etiqueta">Ocupación promedio</div></div>
-  <div class="kpi"><div class="valor">{{ kpis.no_disponibles|default:0 }}</div><div class="etiqueta">Productos inactivos</div></div>
+  <div class="kpi"><div class="valor">${{ reporte.total|floatformat:"0g" }}</div><div class="etiqueta">Ventas de hoy</div></div>
+  <div class="kpi"><div class="valor">{{ reporte.num_entradas }}</div><div class="etiqueta">Entradas vendidas hoy</div></div>
+  <div class="kpi"><div class="valor">{{ ocupacion }}%</div><div class="etiqueta">Ocupación de funciones de hoy</div></div>
+  <div class="kpi"><div class="valor">{{ reporte.stock_bajo|length }}</div><div class="etiqueta">Productos con stock bajo</div></div>
 </div>
 
 <div class="paneles-2">
@@ -15,21 +15,20 @@
     <h2 style="font-size:1.1rem">Próximas funciones</h2>
     <div class="tabla-contenedor">
       <table>
-        <thead><tr><th>Película</th><th>Sala</th><th>Hora</th></tr></thead>
+        <thead><tr><th>Película</th><th>Sala</th><th>Día</th><th>Hora</th><th>Vendidas</th></tr></thead>
         <tbody>
-          {% for f in proximas %}<tr><td>{{ f.pelicula }}</td><td>{{ f.sala }}</td><td>{{ f.hora }}</td></tr>
-          {% empty %}<tr><td colspan="3" class="vacio">No hay funciones programadas.</td></tr>{% endfor %}
+          {% for f in proximas %}<tr><td>{{ f.pelicula.nombre }}</td><td>{{ f.sala.nombre_sala }}</td><td>{{ f.fecha|date:"d/m" }}</td><td>{{ f.hora }}</td><td>{{ f.vendidas }}</td></tr>
+          {% empty %}<tr><td colspan="5" class="vacio">No hay funciones programadas.</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>
+    <p><a class="btn btn-borde btn-chico" href="{% url 'panel_reportes' %}">Ver reporte diario completo</a></p>
   </div>
   <div>
-    <h2 style="font-size:1.1rem">Estado de confitería</h2>
-    {% for p in alertas_stock %}
-      <div class="resultado aviso"><strong>{{ p.nombre }}</strong><br><span class="suave">No disponible en confitería</span></div>
-    {% empty %}
-      <div class="resultado"><strong>Todos los productos activos</strong><br><span class="suave">No hay alertas de disponibilidad en confitería.</span></div>
-    {% endfor %}
+    <h2 style="font-size:1.1rem">Alertas de stock</h2>
+    {% for p in reporte.stock_bajo %}
+    <div class="resultado aviso"><strong>{{ p.nombre }}</strong><br><span class="suave">Quedan {{ p.stock }} unidades (mínimo {{ p.minimo }})</span></div>
+    {% empty %}<p class="vacio">Todo el inventario está sobre el mínimo.</p>{% endfor %}
   </div>
 </div>
 {% endblock %}

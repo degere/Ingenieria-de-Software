@@ -1,0 +1,50 @@
+{% extends "cine_nido/panel/base_panel.html" %}
+{% block titulo %}Panel · Reporte diario{% endblock %}
+{% block panel_contenido %}
+<div class="panel-encabezado"><h1>Reporte diario de ventas</h1></div>
+
+<form class="barra-herramientas" method="get">
+  <label for="fecha">Fecha</label>
+  <input id="fecha" type="date" name="fecha" value="{{ fecha }}" max="{{ hoy }}">
+  <button class="btn btn-borde" type="submit">Ver</button>
+  <a class="btn btn-primario" href="{% url 'panel_reporte_pdf' %}?fecha={{ fecha }}" target="_blank">Descargar PDF</a>
+  <a class="btn btn-borde" href="{% url 'panel_reporte_csv' %}?fecha={{ fecha }}">Descargar Excel (CSV)</a>
+</form>
+
+<div class="kpis">
+  <div class="kpi"><div class="valor">${{ r.total|floatformat:"0g" }}</div><div class="etiqueta">Total del día</div></div>
+  <div class="kpi"><div class="valor">{{ r.num_ventas }}</div><div class="etiqueta">Ventas vigentes</div></div>
+  <div class="kpi"><div class="valor">{{ r.num_entradas }}</div><div class="etiqueta">Entradas vendidas</div></div>
+  <div class="kpi"><div class="valor">${{ r.total_confiteria|floatformat:"0g" }}</div><div class="etiqueta">Confitería</div></div>
+</div>
+<p class="suave">Entradas ${{ r.total_entradas|floatformat:"0g" }} + confitería ${{ r.total_confiteria|floatformat:"0g" }}.
+  Anuladas (no incluidas): {{ r.num_anuladas }} por ${{ r.total_anuladas|floatformat:"0g" }}.
+  Cuadratura: {% if r.cuadra %}<span class="badge badge-ok">correcta</span>{% else %}<span class="badge badge-error">con diferencia</span>{% endif %}</p>
+
+<div class="paneles-2">
+  <div>
+    <h2 style="font-size:1.1rem">Entradas por película</h2>
+    <div class="tabla-contenedor"><table>
+      <thead><tr><th>Película</th><th>Entradas</th><th>Ingresos</th></tr></thead>
+      <tbody>{% for p in r.por_pelicula %}<tr><td>{{ p.nombre }}</td><td>{{ p.entradas }}</td><td>${{ p.total|floatformat:"0g" }}</td></tr>{% empty %}<tr><td colspan="3" class="vacio">Sin ventas.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <h2 style="font-size:1.1rem">Confitería vendida</h2>
+    <div class="tabla-contenedor"><table>
+      <thead><tr><th>Producto</th><th>Unidades</th><th>Ingresos</th></tr></thead>
+      <tbody>{% for p in r.productos %}<tr><td>{{ p.nombre }}</td><td>{{ p.unidades }}</td><td>${{ p.total|floatformat:"0g" }}</td></tr>{% empty %}<tr><td colspan="3" class="vacio">Sin ventas.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div>
+    <h2 style="font-size:1.1rem">Medios de pago</h2>
+    <div class="tabla-contenedor"><table>
+      <thead><tr><th>Medio</th><th>Ventas</th><th>Total</th></tr></thead>
+      <tbody>{% for m in r.por_medio %}<tr><td>{{ m.medio }}</td><td>{{ m.ventas }}</td><td>${{ m.total|floatformat:"0g" }}</td></tr>{% empty %}<tr><td colspan="3" class="vacio">Sin ventas.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <h2 style="font-size:1.1rem">Ocupación de funciones</h2>
+    <div class="tabla-contenedor"><table>
+      <thead><tr><th>Película</th><th>Sala</th><th>Hora</th><th>Vendidas</th></tr></thead>
+      <tbody>{% for f in r.funciones %}<tr><td>{{ f.pelicula }}</td><td>{{ f.sala }}</td><td>{{ f.hora }}</td><td>{{ f.vendidas }} / {{ f.capacidad }} ({{ f.ocupacion }}%)</td></tr>{% empty %}<tr><td colspan="4" class="vacio">Sin funciones ese día.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</div>
+{% endblock %}

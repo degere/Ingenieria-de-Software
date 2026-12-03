@@ -8,8 +8,8 @@
     <form method="post">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ next }}">
-      <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo" value="{{ correo }}" required autocomplete="email"></div>
-      <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" name="clave" required autocomplete="current-password"></div>
+      <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" name="correo" maxlength="100" required autocomplete="email"></div>
+      <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" name="clave" maxlength="64" required autocomplete="current-password"></div>
       <p><a href="{% url 'recuperar' %}">¿Olvidaste tu contraseña?</a></p>
       <button class="btn btn-primario btn-bloque" type="submit">Ingresar</button>
     </form>

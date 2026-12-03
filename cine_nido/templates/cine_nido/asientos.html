@@ -4,8 +4,7 @@
 <div class="contenedor">
   {% include "cine_nido/_pasos.html" with paso=2 %}
 
-  {# DEMO: el formulario envía a la confitería. El backend deberá reservar los asientos 10 minutos (R21). #}
-  <form class="compra" method="post" action="{% url 'confiteria' %}" data-asientos>
+  <form class="compra" method="post" action="{% url 'confiteria' %}" data-asientos data-max="{{ max_asientos }}">
     {% csrf_token %}
     <input type="hidden" name="funcion_id" value="{{ funcion.id }}">
     <section class="tarjeta">
@@ -23,7 +22,7 @@
                 <span class="asiento {{ a.estado }}{% if a.pasillo %} pasillo{% endif %}" title="{{ a.codigo }} · {{ a.estado|capfirst }}">{{ a.numero }}</span>
               {% else %}
                 <label class="asiento-opcion{% if a.pasillo %} pasillo{% endif %}" title="{{ a.codigo }}{% if a.estado == 'movilidad' %} · Movilidad reducida{% endif %}">
-                  <input type="checkbox" name="asientos" value="{{ a.codigo }}" {% if a.seleccionado %}checked{% endif %}>
+                  <input type="checkbox" name="asientos" value="{{ a.codigo }}">
                   <span class="asiento {{ a.estado }}">{% if a.estado == "movilidad" %}♿{% else %}{{ a.numero }}{% endif %}</span>
                 </label>
               {% endif %}
@@ -37,19 +36,19 @@
         <span><span class="asiento"></span>Disponible</span>
         <span><span class="asiento" style="background:var(--asiento-seleccionado)"></span>Seleccionado</span>
         <span><span class="asiento ocupado"></span>Ocupado</span>
-        <span><span class="asiento reservado"></span>Reservado</span>
         <span><span class="asiento movilidad"></span>Movilidad reducida</span>
       </div>
     </section>
 
     <aside class="tarjeta resumen">
-      <div class="temporizador" data-temporizador="{{ segundos_restantes|default:600 }}">Tu reserva vence en <strong>10:00</strong></div>
+      <div class="temporizador" data-temporizador="600">Tu reserva vence en <strong>10:00</strong></div>
       <h3>Tu selección</h3>
       <dl>
         <dt>Película</dt><dd>{{ pelicula.nombre }}</dd>
         <dt>Sala</dt><dd>{{ funcion.sala }}</dd>
         <dt>Horario</dt><dd>{{ funcion.hora }}</dd>
         <dt>Asientos</dt><dd data-lista>Ninguno</dd>
+        <dt>Máximo</dt><dd>{{ max_asientos }} por compra</dd>
       </dl>
       <div class="campo">
         <label for="tipo_entrada">Tipo de entrada</label>

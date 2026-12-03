@@ -4,27 +4,24 @@
 <div class="contenedor">
   {% include "cine_nido/_pasos.html" with paso=4 %}
 
-  {# DEMO: el pago real se hará con una pasarela externa certificada (R31, R49). Aquí NO se piden datos de tarjeta. #}
-  <form class="compra" method="post" action="{% url 'pago' %}">
+  {# La pasarela de pago externa está simulada: aquí NO se piden datos de tarjeta. #}
+  <form class="compra" method="post" action="{% url 'pagar' %}">
     {% csrf_token %}
-    <input type="hidden" name="confirmar_pago" value="1">
     <section class="tarjeta">
       <h1 style="font-size:1.4rem">Confirma y paga</h1>
 
+      {% if not user.is_authenticated %}
+      <div class="resultado aviso">
+        <strong>Para pagar necesitas una cuenta</strong><br>
+        <a class="btn btn-primario btn-chico" href="{% url 'ingresar' %}?next={% url 'pago' %}">Ingresar</a>
+        <a class="btn btn-borde btn-chico" href="{% url 'registro' %}">Crear cuenta</a>
+      </div>
+      {% endif %}
+
       <div class="campo">
         <label for="correo">Correo para enviar tus entradas</label>
-        {% if user.is_authenticated %}
-          <p style="margin:.35rem 0"><strong>{{ correo_compra }}</strong> <span class="badge badge-ok">Correo de tu cuenta</span></p>
-          <input type="hidden" name="correo" value="{{ correo_compra }}">
-          <p class="ayuda">Usaremos automáticamente el correo registrado en tu cuenta para enviarte el comprobante y las entradas con código QR.</p>
-        {% elif correo_compra %}
-          <p style="margin:.35rem 0"><strong>{{ correo_compra }}</strong> · <a href="{% url 'compra_correo' %}">Cambiar correo</a></p>
-          <input type="hidden" name="correo" value="{{ correo_compra }}">
-          <p class="ayuda">Te enviaremos el comprobante y las entradas con código QR a este correo.</p>
-        {% else %}
-          <input id="correo" type="email" name="correo" value="" placeholder="tucorreo@ejemplo.cl" required>
-          <p class="ayuda">Te enviaremos el comprobante y las entradas con código QR.</p>
-        {% endif %}
+        <input id="correo" type="email" name="correo" maxlength="100" value="{{ user.email }}" placeholder="tucorreo@ejemplo.cl" required>
+        <p class="ayuda">Te enviaremos el comprobante en PDF y las entradas con código QR.</p>
       </div>
 
       <h3>Medio de pago</h3>
@@ -32,21 +29,22 @@
         <label class="opcion-pago"><input type="radio" name="medio" value="debito" checked> Tarjeta de débito</label>
         <label class="opcion-pago"><input type="radio" name="medio" value="credito"> Tarjeta de crédito</label>
       </div>
-      <p class="ayuda">Serás redirigido a la pasarela de pago segura. Cine Nido no almacena los datos de tu tarjeta.</p>
+      <p class="ayuda">Pago simulado para esta demostración: no se ingresan ni almacenan datos de tarjeta.</p>
     </section>
 
     <aside class="tarjeta resumen">
-      <div class="temporizador" data-temporizador="{{ segundos_restantes|default:480 }}">Tu reserva vence en <strong>08:00</strong></div>
+      <div class="temporizador" data-temporizador="480">Tu reserva vence en <strong>08:00</strong></div>
       <h3>Detalle de la compra</h3>
       <dl>
         <dt>Película</dt><dd>{{ resumen.pelicula }}</dd>
-        <dt>Función</dt><dd>{{ resumen.funcion }}</dd>
+        <dt>Función</dt><dd>{{ resumen.funcion_texto }}</dd>
         <dt>Asientos</dt><dd>{{ resumen.asientos }}</dd>
         <dt>Entradas</dt><dd>${{ resumen.entradas|floatformat:"0g" }}</dd>
         <dt>Confitería</dt><dd>${{ resumen.confiteria|floatformat:"0g" }}</dd>
       </dl>
+      {% for x in resumen.productos %}<p class="suave" style="margin:.1rem 0">{{ x.cantidad }} × {{ x.producto.nombre }}</p>{% endfor %}
       <div class="linea-total"><span>Total a pagar</span><span class="valor">${{ resumen.total|floatformat:"0g" }}</span></div>
-      <button type="submit" class="btn btn-primario btn-bloque">Pagar ahora</button>
+      <button type="submit" class="btn btn-primario btn-bloque" {% if not user.is_authenticated %}disabled{% endif %}>Pagar ahora</button>
     </aside>
   </form>
 </div>

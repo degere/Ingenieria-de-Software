@@ -13,11 +13,13 @@
       <span class="badge">{{ compra.canal }}</span>
     </div>
     <dl class="ficha">
-      <dt>Fecha</dt><dd>{{ compra.fecha|date:"d/m/Y" }}</dd>
+      <dt>Fecha de compra</dt><dd>{{ compra.fecha|date:"d/m/Y H:i" }}</dd>
       <dt>Película</dt><dd>{{ compra.pelicula }}</dd>
       <dt>Función</dt><dd>{{ compra.funcion }}</dd>
       <dt>Asientos</dt><dd>{{ compra.asientos }}</dd>
       <dt>Correo</dt><dd>{{ compra.correo }}</dd>
+      <dt>Medio de pago</dt><dd>{{ compra.get_medio_pago_display }}</dd>
+      <dt>Correo enviado</dt><dd>{% if compra.correo_enviado %}Sí{% else %}No{% endif %}</dd>
     </dl>
 
     <div class="tabla-contenedor">
@@ -41,17 +43,19 @@
     <div class="tarjeta">
       <h3>Acciones</h3>
       <div class="acciones-columna">
-        <a class="btn btn-borde btn-bloque" href="{% url 'entrada' compra.id %}">Ver comprobante y QR</a>
-        <a class="btn btn-borde btn-bloque" href="#">Reenviar al correo</a>
+        <a class="btn btn-borde btn-bloque" href="{% url 'entrada' compra.id %}">Ver entradas y QR</a>
+        <a class="btn btn-borde btn-bloque" href="{% url 'comprobante_pdf' compra.id %}" target="_blank">Comprobante PDF</a>
+        <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="reenviar"><button class="btn btn-borde btn-bloque" type="submit">Reenviar al correo</button></form>
       </div>
     </div>
 
     {% if compra.estado.texto != "Anulada" %}
     <form class="tarjeta zona-baja" method="post">
       {% csrf_token %}
+      <input type="hidden" name="accion" value="anular">
       <h3>Anular venta</h3>
       <p class="ayuda">Solo antes del inicio de la función. Se liberan los asientos y se gestiona la devolución.</p>
-      <div class="campo"><label for="motivo">Motivo</label><textarea id="motivo" name="motivo" rows="2" required></textarea></div>
+      <div class="campo"><label for="motivo">Motivo</label><textarea id="motivo" name="motivo" rows="2" maxlength="200" required></textarea></div>
       <button class="btn btn-secundario btn-bloque" type="submit" data-confirmar="¿Seguro que quieres anular esta venta?">Anular venta</button>
     </form>
     {% endif %}

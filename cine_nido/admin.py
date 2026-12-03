@@ -1,54 +1,27 @@
 from django.contrib import admin
-from .models import (
-    Sala,
-    Asiento,
-    Pelicula,
-    Funcion,
-    ProductoConfiteria,
-    Compra,
-    Entrada,
-    DetalleConfiteria,
-)
 
-
-class AsientoInline(admin.TabularInline):
-    model = Asiento
-    extra = 0
-
-
-@admin.register(Sala)
-class SalaAdmin(admin.ModelAdmin):
-    list_display = ("id", "nombre_sala", "capacidad")
-    search_fields = ("nombre_sala",)
-    inlines = [AsientoInline]
-
-
-@admin.register(Asiento)
-class AsientoAdmin(admin.ModelAdmin):
-    list_display = ("id", "sala", "fila", "numero")
-    list_filter = ("sala", "fila")
-    search_fields = ("sala__nombre_sala", "fila")
+from .models import (Asiento, Compra, DetalleConfiteria, Entrada, Funcion, Pelicula,
+                     ProductoConfiteria, Sala, UserProfile)
 
 
 @admin.register(Pelicula)
 class PeliculaAdmin(admin.ModelAdmin):
-    list_display = ("id", "nombre", "director", "clasificacion", "duracion", "fecha_estreno", "activa")
-    list_filter = ("activa", "clasificacion", "fecha_estreno")
-    search_fields = ("nombre", "director", "sinopsis")
+    list_display = ("nombre", "genero", "duracion", "clasificacion", "fecha_estreno", "activa")
+    list_filter = ("activa", "genero", "clasificacion")
+    search_fields = ("nombre", "director")
 
 
 @admin.register(Funcion)
 class FuncionAdmin(admin.ModelAdmin):
-    list_display = ("id", "pelicula", "sala", "fecha_hora", "precio")
-    list_filter = ("sala", "pelicula", "fecha_hora")
-    search_fields = ("pelicula__nombre", "sala__nombre_sala")
+    list_display = ("pelicula", "sala", "fecha_hora", "formato", "idioma", "precio")
+    list_filter = ("sala", "formato", "idioma")
+    date_hierarchy = "fecha_hora"
 
 
 @admin.register(ProductoConfiteria)
-class ProductoConfiteriaAdmin(admin.ModelAdmin):
-    list_display = ("id", "nombre", "precio_unitario", "disponible")
-    list_filter = ("disponible",)
-    search_fields = ("nombre",)
+class ProductoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "categoria", "precio_unitario", "stock", "stock_minimo", "disponible")
+    list_filter = ("categoria", "disponible")
 
 
 class EntradaInline(admin.TabularInline):
@@ -56,26 +29,18 @@ class EntradaInline(admin.TabularInline):
     extra = 0
 
 
-class DetalleConfiteriaInline(admin.TabularInline):
+class DetalleInline(admin.TabularInline):
     model = DetalleConfiteria
     extra = 0
 
 
 @admin.register(Compra)
 class CompraAdmin(admin.ModelAdmin):
-    list_display = ("id", "numero", "usuario", "fecha_compra", "total")
-    list_filter = ("fecha_compra",)
-    search_fields = ("usuario__username", "usuario__email")
-    inlines = [EntradaInline, DetalleConfiteriaInline]
+    list_display = ("id", "usuario", "fecha_compra", "total", "medio_pago", "anulada", "correo_enviado")
+    list_filter = ("anulada", "medio_pago", "canal")
+    inlines = [EntradaInline, DetalleInline]
 
 
-@admin.register(Entrada)
-class EntradaAdmin(admin.ModelAdmin):
-    list_display = ("id", "compra", "funcion", "asiento", "precio")
-    list_filter = ("funcion__sala", "funcion__pelicula")
-
-
-@admin.register(DetalleConfiteria)
-class DetalleConfiteriaAdmin(admin.ModelAdmin):
-    list_display = ("id", "compra", "producto_confiteria", "cantidad", "precio_unitario")
-    list_filter = ("producto_confiteria",)
+admin.site.register(Sala)
+admin.site.register(Asiento)
+admin.site.register(UserProfile)

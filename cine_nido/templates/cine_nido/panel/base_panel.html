@@ -12,13 +12,12 @@
     <a href="{% url 'panel_listado' 'productos' %}" class="{% if seccion_activa == 'productos' %}activo{% endif %}">Productos y stock</a>
     <div class="grupo">Operación</div>
     <a href="{% url 'panel_listado' 'ventas' %}" class="{% if seccion_activa == 'ventas' %}activo{% endif %}">Ventas</a>
-    <a href="{% url 'panel_listado' 'caja' %}" class="{% if seccion_activa == 'caja' %}activo{% endif %}">Caja</a>
     <a href="{% url 'panel_validar' %}" class="{% if seccion_activa == 'validar' %}activo{% endif %}">Validar QR</a>
     <div class="grupo">Administración</div>
     <a href="{% url 'panel_listado' 'usuarios' %}" class="{% if seccion_activa == 'usuarios' %}activo{% endif %}">Usuarios</a>
-    <a href="{% url 'panel_listado' 'reportes' %}" class="{% if seccion_activa == 'reportes' %}activo{% endif %}">Reportes</a>
+    <a href="{% url 'panel_reportes' %}" class="{% if seccion_activa == 'reportes' %}activo{% endif %}">Reportes diarios</a>
+    <a href="{% url 'admin:index' %}">Administración avanzada</a>
   </nav>
-  {# DEMO: el panel estará disponible solo para cuentas de administrador cuando exista autenticación. #}
   <section>{% block panel_contenido %}{% endblock %}</section>
 </div>
 {% endblock %}
